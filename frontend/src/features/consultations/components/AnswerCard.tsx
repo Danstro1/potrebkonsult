@@ -1,14 +1,17 @@
-import { useState } from "react"
-import type { Consultation } from "../types"
+import { useState, type ReactNode } from "react"
+import type { Consultation, Vote } from "../types"
+import FeedbackForm from "./FeedbackForm"
 
 interface Props {
   item: Consultation
   busy: boolean
-  onVote: (helpful: boolean) => void
+  onVote: (vote: Vote) => void
   onDelete?: () => void
+  /** Форма претензии; без неё показывается статичный шаблон (демонстрация без сервера). */
+  claim?: ReactNode
 }
 
-export default function AnswerCard({ item, busy, onVote, onDelete }: Props) {
+export default function AnswerCard({ item, busy, onVote, onDelete, claim }: Props) {
   const [draft, setDraft] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [copied, setCopied] = useState("")
@@ -17,6 +20,12 @@ export default function AnswerCard({ item, busy, onVote, onDelete }: Props) {
     "Дата и подпись: __________________"].join("\n\n")
   return <article className="rounded-xl border bg-white p-5 shadow-sm md:p-7">
     <h2 className="break-words text-xl font-semibold">{item.question}</h2>
+    {item.law_changes && item.law_changes.length > 0 && <div role="note" className="mt-3 rounded-md bg-amber-50 p-3">
+      <p className="font-medium">После этого ответа закон менялся — ответ мог устареть.</p>
+      <ul className="mt-1 list-disc pl-5 text-sm">{item.law_changes.map(change =>
+        <li key={`${change.article}-${change.act_title}`}>Статья {change.article}: {change.act_title}
+          {" "}(опубликован {new Date(change.published_at).toLocaleDateString("ru-RU", { timeZone: "UTC" })})</li>)}</ul>
+    </div>}
     <div className="mt-5 grid gap-6 lg:grid-cols-[3fr_2fr]">
       <section><h3 className="font-semibold text-teal-800">{item.answer.refusal ? "Недостаточно оснований" : "Ответ ассистента"}</h3>
         <p className="mt-2 whitespace-pre-wrap break-words">{item.answer.text.split(/(\[\d+\])/g).map((part, index) => {
@@ -39,13 +48,15 @@ export default function AnswerCard({ item, busy, onVote, onDelete }: Props) {
       {!item.answer.refusal && <button onClick={() => setDraft(!draft)} aria-expanded={draft}>Черновик претензии</button>}
       {[true, false].map(value => <button key={String(value)} disabled={busy}
         className={item.helpful === value ? "bg-teal-100" : "bg-stone-100"}
-        aria-pressed={item.helpful === value} onClick={() => onVote(value)}>
+        aria-pressed={item.helpful === value} onClick={() => onVote({ helpful: value })}>
         {value ? "Полезно" : "Не помогло"}</button>)}
       {onDelete && <button disabled={busy} onClick={() => confirm ? onDelete() : setConfirm(true)}>
         {confirm ? "Подтвердить удаление" : "Удалить"}</button>}
       {confirm && <button onClick={() => setConfirm(false)}>Отмена</button>}
     </div>
-    {draft && <section className="mt-4"><label>Текст для заполнения<textarea rows={9} readOnly value={template}/></label>
+    {item.helpful === false && <FeedbackForm key={item.id} item={item} busy={busy} onSubmit={onVote}/>}
+    {draft && claim}
+    {draft && !claim && <section className="mt-4"><label>Текст для заполнения<textarea rows={9} readOnly value={template}/></label>
       <button onClick={async () => {
         try { await navigator.clipboard.writeText(template); setCopied("Скопировано") }
         catch { setCopied("Выделите текст и скопируйте вручную") }

@@ -3,26 +3,65 @@ from uuid import uuid4
 import pytest
 
 from app.rag.retriever import ScoredChunk
-from app.services.consultations import answer_question
+from app.services.consultations import REFUSAL_TEXT, answer_question, ground_answer
 from tests.fakes import FakeLLMClient
+
+
+def _chunk(article: str | None, score: float = 0.9, content: str = "Выдержка") -> ScoredChunk:
+    return ScoredChunk(uuid4(), "Закон", article, None, 1, content, score)
 
 
 @pytest.mark.anyio
 @pytest.mark.parametrize(
-    "score,reply,refusal",
+    "score,reply,reason",
     [
-        (0.5, "Ответ [1]", True),
-        (0.7, "Ответ [1]", False),
-        (0.7, "Можно обжаловать отказ магазина [1].", False),
-        (0.7, "Ответ [2]", True),
-        (0.7, "Без ссылки", True),
-        (0.7, "ОТКАЗ", True),
+        (0.5, "Ответ [1]", "no_context"),
+        (0.7, "Ответ [1]", None),
+        (0.7, "Можно обжаловать отказ магазина [1].", None),
+        (0.7, "Ответ [2]", "bad_citation"),
+        (0.7, "Ответ [0]", "bad_citation"),
+        (0.7, "Без ссылки", "no_citations"),
+        (0.7, "ОТКАЗ", "model_refused"),
+        (0.7, "ОТКАЗ. В выдержках нет оснований [1].", "model_refused"),
+        (0.7, "Отказавшись от исполнения договора, требую вернуть деньги [1].", None),
+        (0.7, "Отказ магазина принять товар незаконен [1].", None),
     ],
 )
-async def test_grounding(score: float, reply: str, refusal: bool) -> None:
-    chunk = ScoredChunk(uuid4(), "Закон", "18", None, 1, "Выдержка", score)
+async def test_grounding(score: float, reply: str, reason: str | None) -> None:
     llm = FakeLLMClient(reply)
-    result = await answer_question("Вопрос", [chunk], llm, 0.5)
-    assert result.refusal is refusal
-    assert bool(result.sources) is not refusal
+    result = await answer_question("Вопрос", [_chunk("18", score)], llm, 0.5)
+    assert result.answer.refusal is (reason is not None)
+    assert result.answer.refusal_reason == reason
+    assert bool(result.answer.sources) is (reason is None)
     assert len(llm.prompts) == int(score > 0.5)
+    assert result.top_score == score
+    if reason:
+        assert result.answer.text == REFUSAL_TEXT
+        assert result.cited_articles == []
+
+
+@pytest.mark.anyio
+async def test_no_chunks_means_no_context_without_score() -> None:
+    result = await answer_question("Вопрос", [], FakeLLMClient("Ответ [1]"), 0.5)
+    assert result.answer.refusal_reason == "no_context"
+    assert result.top_score is None
+
+
+def test_keeps_only_cited_sources_and_renumbers() -> None:
+    context = [_chunk("16", content="А"), _chunk("18", content="Б"), _chunk("16.1", content="В")]
+    answer, articles = ground_answer("Вывод [3]. Ещё [1], снова [3].", context)
+    assert answer.text == "Вывод [1]. Ещё [2], снова [1]."
+    assert [source.excerpt for source in answer.sources] == ["В", "А"]
+    assert articles == ["16.1", "16"]
+
+
+def test_markdown_bold_is_removed() -> None:
+    answer, _ = ground_answer("Срок — **15 дней** [1].", [_chunk("18")])
+    assert answer.text == "Срок — 15 дней [1]."
+
+
+def test_cited_articles_are_unique_and_skip_preamble() -> None:
+    context = [_chunk("18"), _chunk("18"), _chunk(None)]
+    answer, articles = ground_answer("[1] [2] [3]", context)
+    assert len(answer.sources) == 3
+    assert articles == ["18"]

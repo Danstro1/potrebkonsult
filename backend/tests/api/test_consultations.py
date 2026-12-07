@@ -7,6 +7,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.api.main import app, database
+from app.cli.grant_admin import run as grant_admin
 from app.llm.ollama import OllamaClient
 from app.rag.retriever import ScoredChunk, VectorRetriever
 from tests.fakes import FakeLLMClient
@@ -36,13 +37,38 @@ async def test_private_history(
             assert (await api.get(path)).status_code == 401
             assert (await api.post("/api/auth/register", json=body)).status_code == 201
             assert (await api.post("/api/auth/register", json=body)).status_code == 409
-            assert (await api.get("/api/auth/me")).json()["username"] == body["username"]
+            assert (await api.get("/api/auth/me")).json() == {
+                "username": body["username"],
+                "role": "user",
+            }
+            assert (await api.get("/api/admin/stats")).status_code == 403
+            assert await grant_admin(session_factory, body["username"].upper(), revoke=False)
+            stats = await api.get("/api/admin/stats", params={"days": 7})
+            assert stats.status_code == 200 and stats.json()["days"] == 7
+            assert (await api.get("/api/admin/stats", params={"days": 0})).status_code == 422
+            assert await grant_admin(session_factory, body["username"], revoke=True)
+            assert (await api.get("/api/admin/stats")).status_code == 403
+            assert not await grant_admin(session_factory, "nobody-" + uuid4().hex, revoke=False)
             assert (await api.post(path, json={"question": "?"})).status_code == 422
             created = await api.post(path, json={"question": "Как подать претензию?"})
             assert created.status_code == 201
+            assert created.json()["answer"]["refusal_reason"] is None
             key = path + "/" + created.json()["id"]
             assert (await api.patch(key, json={"helpful": True})).status_code == 204
             assert (await api.get(path)).json()[0]["helpful"] is True
+            wrong = {"helpful": True, "reason": "wrong"}
+            assert (await api.patch(key, json=wrong)).status_code == 422
+            negative = {"helpful": False, "reason": "unclear", "comment": "  Не понял сроки  "}
+            assert (await api.patch(key, json=negative)).status_code == 204
+            item = (await api.get(path)).json()[0]
+            assert (item["helpful"], item["feedback_reason"], item["feedback_comment"]) == (
+                False,
+                "unclear",
+                "Не понял сроки",
+            )
+            assert (await api.patch(key, json={"helpful": True})).status_code == 204
+            item = (await api.get(path)).json()[0]
+            assert (item["feedback_reason"], item["feedback_comment"]) == (None, None)
             assert (await api.post("/api/auth/logout")).status_code == 204
             assert (await api.get(path)).status_code == 401
             assert (await api.post("/api/auth/register", json=other)).status_code == 201

@@ -1,14 +1,16 @@
 import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { request } from "../api/request"
+import { meKey } from "../hooks/useMe"
+import type { Identity } from "../types"
 
 export default function AuthForm() {
   const [register, setRegister] = useState(false)
   const cache = useQueryClient()
   const auth = useMutation({
     mutationFn: (values: {username: string; password: string}) =>
-      request<{username: string}>("auth/" + (register ? "register" : "login"), "POST", values),
-    onSuccess: identity => cache.setQueryData(["me"], identity),
+      request<Identity>("auth/" + (register ? "register" : "login"), "POST", values),
+    onSuccess: identity => cache.setQueryData(meKey, identity),
   })
   return <form className="mx-auto max-w-md space-y-4 rounded-xl border bg-white p-7" onSubmit={e => {
     e.preventDefault()
