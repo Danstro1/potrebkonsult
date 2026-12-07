@@ -1,6 +1,7 @@
 """Тестовые двойники внешних зависимостей."""
 
-from collections.abc import Callable, Sequence
+import re
+from collections.abc import AsyncIterator, Callable, Sequence
 
 from app.rag.models import EMBEDDING_DIMENSION
 
@@ -16,6 +17,12 @@ class FakeLLMClient:
         """Сохраняет промпт и возвращает настроенный ответ."""
         self.prompts.append(prompt)
         return self.reply
+
+    async def stream(self, prompt: str) -> AsyncIterator[str]:
+        """Отдаёт настроенный ответ по словам, как потоковая модель."""
+        self.prompts.append(prompt)
+        for part in re.findall(r"\S+\s*", self.reply):
+            yield part
 
 
 def one_hot(index: int, dimension: int = EMBEDDING_DIMENSION) -> list[float]:

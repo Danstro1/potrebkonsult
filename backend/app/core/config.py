@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     relevance_threshold: float = Field(default=0.5, ge=0, le=1)
     embedding_batch_size: int = Field(default=16, ge=1, le=256)
     embedding_timeout_seconds: float = Field(default=120.0, gt=0)
+    publication_base_url: str = "http://publication.pravo.gov.ru"
+    # Как часто искать изменения документов на портале опубликования; 0 — не проверять.
+    update_check_hours: float = Field(default=24.0, ge=0)
 
 
 @lru_cache

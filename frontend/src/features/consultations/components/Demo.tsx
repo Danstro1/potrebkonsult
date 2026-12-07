@@ -13,5 +13,6 @@ const example: Consultation = {
 export default function Demo() {
   const [item, setItem] = useState(example)
   return <><h1 className="mb-5 text-3xl font-semibold">Пример консультации</h1>
-    <AnswerCard item={item} busy={false} onVote={helpful => setItem({...item, helpful})}/></>
+    <AnswerCard item={item} busy={false} onVote={vote => setItem({...item, helpful: vote.helpful,
+      feedback_reason: vote.reason ?? null, feedback_comment: vote.comment ?? null})}/></>
 }
