@@ -98,6 +98,19 @@ async def test_collect_stats(session_factory: async_sessionmaker[AsyncSession]) 
         )
         await _consultation(db, second, "2026-12-04T09:00:00Z", refusal=True)
         await _consultation(db, second, "2026-11-01T09:00:00Z", latency=99999)
+        # Проверочные вопросы администратора не должны попадать ни в одну метрику.
+        admin = (await db.execute(insert, {"n": uuid4().hex})).scalar_one()
+        await db.execute(text("UPDATE accounts SET role='admin' WHERE id=:id"), {"id": admin})
+        await _consultation(
+            db,
+            admin,
+            "2026-12-06T12:00:00Z",
+            helpful=False,
+            latency=90000,
+            score=0.99,
+            articles=["35"],
+        )
+        await _consultation(db, admin, "2026-12-05T12:00:00Z", refusal=True, reason="model_refused")
         await db.execute(
             text(
                 "UPDATE consultations SET feedback_reason='wrong',feedback_comment='Сроки не те',"

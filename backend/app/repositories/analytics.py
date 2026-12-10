@@ -1,6 +1,8 @@
 """Агрегирующие запросы для дашборда; тексты вопросов и ответов не читаются.
 
-Начало периода — полночь даты :start в часовом поясе :tz.
+Начало периода — полночь даты :start в часовом поясе :tz. Учитываются только аккаунты
+с ролью user: проверочные вопросы администратора исказили бы метрики. Фильтр смотрит
+на текущую роль, поэтому у разжалованного админа старые консультации вернутся в статистику.
 """
 
 from datetime import date
@@ -33,6 +35,7 @@ async def totals(db: AsyncSession, start: date, tz: str) -> RowMapping:
                percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95
         FROM consultations
         WHERE created_at >= (CAST(:start AS timestamp) AT TIME ZONE :tz)
+          AND account_id IN (SELECT id FROM accounts WHERE role = 'user')
         """,
         {"start": start, "tz": tz},
     )
@@ -48,6 +51,7 @@ async def users(db: AsyncSession, start: date, tz: str) -> RowMapping:
                    WHERE created_at >= (CAST(:start AS timestamp) AT TIME ZONE :tz)
                ) AS new
         FROM accounts
+        WHERE role = 'user'
         """,
         {"start": start, "tz": tz},
     )
@@ -63,6 +67,7 @@ async def daily(db: AsyncSession, start: date, end: date, tz: str) -> list[RowMa
                count(c.id) FILTER (WHERE (c.answer->>'refusal')::boolean) AS refusals
         FROM generate_series(CAST(:start AS date), CAST(:end AS date), interval '1 day') AS d
         LEFT JOIN consultations c ON (c.created_at AT TIME ZONE :tz)::date = d::date
+          AND c.account_id IN (SELECT id FROM accounts WHERE role = 'user')
         GROUP BY d ORDER BY d
         """,
         {"start": start, "end": end, "tz": tz},
@@ -78,6 +83,7 @@ async def refusal_reasons(db: AsyncSession, start: date, tz: str) -> list[RowMap
         FROM consultations
         WHERE created_at >= (CAST(:start AS timestamp) AT TIME ZONE :tz)
           AND (answer->>'refusal')::boolean
+          AND account_id IN (SELECT id FROM accounts WHERE role = 'user')
         GROUP BY 1 ORDER BY 2 DESC, 1
         """,
         {"start": start, "tz": tz},
@@ -92,6 +98,7 @@ async def top_articles(db: AsyncSession, start: date, tz: str, limit: int) -> li
         SELECT article AS label, count(*) AS count
         FROM consultations, unnest(cited_articles) AS article
         WHERE created_at >= (CAST(:start AS timestamp) AT TIME ZONE :tz)
+          AND account_id IN (SELECT id FROM accounts WHERE role = 'user')
         GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT :limit
         """,
         {"start": start, "tz": tz, "limit": limit},
@@ -107,6 +114,7 @@ async def models(db: AsyncSession, start: date, tz: str) -> list[RowMapping]:
         FROM consultations
         WHERE created_at >= (CAST(:start AS timestamp) AT TIME ZONE :tz)
           AND model_name IS NOT NULL
+          AND account_id IN (SELECT id FROM accounts WHERE role = 'user')
         GROUP BY 1 ORDER BY 2 DESC, 1
         """,
         {"start": start, "tz": tz},
@@ -125,6 +133,7 @@ async def score_buckets(db: AsyncSession, start: date, tz: str, per_unit: int) -
         FROM consultations
         WHERE created_at >= (CAST(:start AS timestamp) AT TIME ZONE :tz)
           AND top_score IS NOT NULL
+          AND account_id IN (SELECT id FROM accounts WHERE role = 'user')
         GROUP BY 1 ORDER BY 1
         """,
         {"start": start, "tz": tz, "per_unit": per_unit},
@@ -140,6 +149,7 @@ async def feedback_reasons(db: AsyncSession, start: date, tz: str) -> list[RowMa
         FROM consultations
         WHERE created_at >= (CAST(:start AS timestamp) AT TIME ZONE :tz)
           AND helpful IS FALSE AND feedback_reason IS NOT NULL
+          AND account_id IN (SELECT id FROM accounts WHERE role = 'user')
         GROUP BY 1 ORDER BY 2 DESC, 1
         """,
         {"start": start, "tz": tz},
@@ -155,6 +165,7 @@ async def recent_comments(db: AsyncSession, start: date, tz: str, limit: int) ->
         FROM consultations
         WHERE feedback_comment IS NOT NULL
           AND feedback_at >= (CAST(:start AS timestamp) AT TIME ZONE :tz)
+          AND account_id IN (SELECT id FROM accounts WHERE role = 'user')
         ORDER BY feedback_at DESC LIMIT :limit
         """,
         {"start": start, "tz": tz, "limit": limit},
