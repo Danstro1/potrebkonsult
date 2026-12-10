@@ -177,7 +177,8 @@ async def draft_claim(
         answer, _ = ground_answer(await llm.complete(build_prompt(form, context)), context)
         if not answer.refusal:
             justification, sources = answer.text, answer.sources
-    text = compose(form, justification, [source.title for source in sources])
+    titles = [f"{s.document} — {s.title}" if s.document else s.title for s in sources]
+    text = compose(form, justification, titles)
     return ClaimDraft(text=text, sources=sources, justification_generated=justification is not None)
 
 

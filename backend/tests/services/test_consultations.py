@@ -3,7 +3,12 @@ from uuid import uuid4
 import pytest
 
 from app.rag.retriever import ScoredChunk
-from app.services.consultations import REFUSAL_TEXT, answer_question, ground_answer
+from app.services.consultations import (
+    REFUSAL_TEXT,
+    answer_question,
+    build_prompt,
+    ground_answer,
+)
 from tests.fakes import FakeLLMClient
 
 
@@ -83,3 +88,17 @@ def test_cited_articles_are_unique_and_skip_preamble() -> None:
     answer, articles = ground_answer("[1] [2] [3]", context)
     assert len(answer.sources) == 3
     assert articles == ["18"]
+
+
+def test_source_title_names_the_article() -> None:
+    chunk = ScoredChunk(uuid4(), "Закон", "15", "Компенсация морального вреда", 1, "Текст", 0.9)
+    answer, _ = ground_answer("Можно [1].", [chunk])
+    [source] = answer.sources
+    assert (source.title, source.document) == ("Статья 15. Компенсация морального вреда", "Закон")
+
+
+def test_prompt_asks_for_sections() -> None:
+    prompt = build_prompt("Вопрос", [_chunk("18")])
+    assert "Коротко:" in prompt and "Что делать:" in prompt
+    assert "письменная претензия" in prompt
+    assert "[1] Закон, Статья 18" in prompt

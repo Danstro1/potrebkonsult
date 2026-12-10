@@ -18,6 +18,15 @@ export interface ClaimDraft {
   justification_generated: boolean
 }
 
+/** Подсказка о сроке под карточкой требования (ст. 20–22 Закона). */
+export const DEMAND_HINTS: Record<DemandType, string> = {
+  replace: "Срок — 7 дней",
+  repair: "Срок — до 45 дней",
+  refund: "Срок — 10 дней",
+  price_reduction: "Срок — 10 дней",
+  other: "Опишите своими словами",
+}
+
 export const DEMAND_LABELS: Record<DemandType, string> = {
   replace: "Заменить товар",
   repair: "Бесплатно отремонтировать",

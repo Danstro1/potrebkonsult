@@ -1,6 +1,6 @@
 """Контракты HTTP API консультаций."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -41,8 +41,10 @@ class Vote(BaseModel):
 
 
 class Source(BaseModel):
+    # «Статья 15. Компенсация морального вреда»; в ответах до этой версии — «Закон … · ст. 15».
     title: str
     excerpt: str
+    document: str | None = None
 
 
 class Answer(BaseModel):
@@ -68,6 +70,7 @@ class Consultation(Question):
     feedback_comment: str | None = None
     # Акты, опубликованные после ответа и затрагивающие процитированные статьи.
     law_changes: list[LawChange] = []
+    created_at: datetime | None = None
 
 
 class Identity(BaseModel):

@@ -14,12 +14,13 @@ export interface Consultation {
     text: string
     refusal: boolean
     refusal_reason?: RefusalReason | null
-    sources: { title: string; excerpt: string }[]
+    sources: { title: string; excerpt: string; document?: string | null }[]
   }
   helpful: boolean | null
   feedback_reason?: FeedbackReason | null
   feedback_comment?: string | null
   law_changes?: { article: string; act_title: string; kind: "law" | "court" | "other"; published_at: string }[]
+  created_at?: string | null
 }
 
 export interface Identity {

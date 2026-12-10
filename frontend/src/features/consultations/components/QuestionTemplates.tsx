@@ -6,14 +6,10 @@ interface Props {
 }
 
 export default function QuestionTemplates({ disabled, onPick }: Props) {
-  return <div>
-    <p className="font-medium">Типовые ситуации</p>
-    <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-      {QUESTION_TEMPLATES.map(template => <li key={template.title}>
-        <button type="button" disabled={disabled} onClick={() => onPick(template.text)}
-          className="h-full w-full border border-teal-200 bg-teal-50 text-left text-teal-950 hover:bg-teal-100">
-          {template.title}</button>
-      </li>)}
-    </ul>
+  return <div className="flex flex-wrap items-center gap-x-1 gap-y-2 text-[15px]">
+    <span className="mr-1 text-slate-500">Например:</span>
+    {QUESTION_TEMPLATES.map(template => <button key={template.title} type="button" disabled={disabled}
+      onClick={() => onPick(template.text)}
+      className="rounded-full px-3 py-1 text-teal-800 hover:bg-teal-50">{template.title}</button>)}
   </div>
 }

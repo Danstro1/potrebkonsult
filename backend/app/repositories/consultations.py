@@ -103,7 +103,8 @@ async def save(
         text(
             "INSERT INTO consultations(account_id,question,answer,refusal_reason,latency_ms,"
             "model_name,top_score,cited_articles) VALUES (:owner,:question,"
-            "CAST(:answer AS jsonb),:reason,:latency,:model,:score,:articles) RETURNING id"
+            "CAST(:answer AS jsonb),:reason,:latency,:model,:score,:articles) "
+            "RETURNING id,created_at"
         ),
         {
             "owner": owner,
@@ -116,7 +117,10 @@ async def save(
             "articles": metrics.cited_articles,
         },
     )
-    item = Consultation(id=result.scalar_one(), question=question, answer=answer, helpful=None)
+    row = result.one()
+    item = Consultation(
+        id=row.id, question=question, answer=answer, helpful=None, created_at=row.created_at
+    )
     await db.commit()
     return item
 
@@ -127,6 +131,7 @@ async def history(db: AsyncSession, owner: UUID) -> list[Consultation]:
         text(
             """
             SELECT c.id,c.question,c.answer,c.helpful,c.feedback_reason,c.feedback_comment,
+                   c.created_at,
                    coalesce((
                        SELECT jsonb_agg(jsonb_build_object(
                                   'article', a.article, 'act_title', m.title,

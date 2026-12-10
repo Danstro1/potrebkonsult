@@ -53,6 +53,7 @@ async def test_private_history(
             created = await api.post(path, json={"question": "Как подать претензию?"})
             assert created.status_code == 201
             assert created.json()["answer"]["refusal_reason"] is None
+            assert created.json()["created_at"] is not None
             key = path + "/" + created.json()["id"]
             assert (await api.patch(key, json={"helpful": True})).status_code == 204
             assert (await api.get(path)).json()[0]["helpful"] is True

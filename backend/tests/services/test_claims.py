@@ -47,8 +47,8 @@ async def test_personal_data_never_reaches_model() -> None:
         assert value in draft.text
     assert "перестал включаться" in prompt
     assert draft.justification_generated
-    assert [s.title for s in draft.sources] == ["Закон · ст. 18"]
-    assert "Источники:\n[1] Закон · ст. 18" in draft.text
+    assert [(s.document, s.title) for s in draft.sources] == [("Закон", "Статья 18")]
+    assert "Источники:\n[1] Закон — Статья 18" in draft.text
 
 
 @pytest.mark.anyio
