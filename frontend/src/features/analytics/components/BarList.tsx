@@ -24,7 +24,7 @@ export default function BarList({ title, items, label = raw => raw, empty }: Pro
   const [ref, width] = useWidth<HTMLElement>()
   const max = Math.max(...items.map(item => item.count), 1)
   const track = Math.max(width - VALUE_SPACE, 0)
-  return <figure ref={ref} className="rounded-xl border bg-white p-5">
+  return <figure ref={ref} className="rounded-xl border bg-surface p-5">
     <figcaption className="font-semibold">{title}</figcaption>
     {items.length === 0 ? <p className="mt-3 text-sm text-slate-600">{empty}</p> :
       <ul className="mt-3 space-y-3">{items.map(item => {

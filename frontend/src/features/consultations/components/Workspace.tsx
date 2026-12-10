@@ -21,7 +21,7 @@ const MAX_LENGTH = 2000
 /** Лист с печатью — пустая история. */
 function EmptyIllustration() {
   return <svg viewBox="0 0 120 96" className="mx-auto h-24 w-28" aria-hidden="true">
-    <rect x="28" y="8" width="56" height="74" rx="6" className="fill-white stroke-stone-300" strokeWidth="2"/>
+    <rect x="28" y="8" width="56" height="74" rx="6" className="fill-surface stroke-stone-300" strokeWidth="2"/>
     <path d="M40 26h32M40 36h32M40 46h20" className="stroke-stone-300" strokeWidth="3" strokeLinecap="round"/>
     <circle cx="80" cy="70" r="16" className="fill-teal-50 stroke-teal-600" strokeWidth="2"/>
     <path d="M73 70l5 5 9-10" fill="none" className="stroke-teal-700" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
@@ -100,7 +100,7 @@ export default function Workspace() {
     <form className="space-y-4" onSubmit={e => { e.preventDefault(); send() }}>
       <h1 className="font-display text-3xl leading-tight md:text-4xl">Что случилось?</h1>
       <label className="sr-only" htmlFor="question">Опишите вашу ситуацию</label>
-      <div className="rounded-2xl border border-stone-200 bg-white shadow-sm transition-colors focus-within:border-teal-600">
+      <div className="rounded-2xl border border-stone-200 bg-surface shadow-sm transition-colors focus-within:border-teal-600">
         <textarea id="question" ref={input} rows={4} value={question} maxLength={MAX_LENGTH} disabled={busy}
           className="resize-none rounded-2xl border-0 bg-transparent px-5 pt-5 text-lg leading-relaxed focus-visible:outline-none"
           onChange={e => setQuestion(e.target.value)}
@@ -120,7 +120,7 @@ export default function Workspace() {
       }}/>
     </form>
 
-    {ask.isPending && <article aria-busy="true" className="rounded-2xl border border-teal-300 bg-white p-5 shadow-sm md:p-8">
+    {ask.isPending && <article aria-busy="true" className="rounded-2xl border border-teal-300 bg-surface p-5 shadow-sm md:p-8">
       <h2 className="break-words leading-snug text-slate-500">{asked}</h2>
       {ask.text ? <div className="mt-6" aria-live="polite"><AnswerBody text={ask.text}/></div>
         : <p role="status" className="mt-6 flex items-center gap-3 text-slate-600"><Thinking/> Ищу в законе подходящие статьи…</p>}

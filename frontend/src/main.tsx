@@ -4,6 +4,7 @@ import { BrowserRouter, Link, Route, Routes } from "react-router-dom"
 import Workspace from "./features/consultations/components/Workspace"
 import Demo from "./features/consultations/components/Demo"
 import UserMenu from "./features/consultations/components/UserMenu"
+import ThemeToggle from "./components/ui/ThemeToggle"
 import DemoLink from "./features/consultations/components/DemoLink"
 import AdminDashboard from "./features/analytics/components/AdminDashboard"
 import AdminLink from "./features/analytics/components/AdminLink"
@@ -24,6 +25,7 @@ createRoot(document.getElementById("root")!).render(
         <div className="flex flex-wrap items-center gap-1 text-[15px]">
           <AdminLink/>
           <DemoLink/>
+          <ThemeToggle/>
           <UserMenu/>
         </div>
       </nav>

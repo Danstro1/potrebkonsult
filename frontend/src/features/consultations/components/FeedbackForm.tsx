@@ -21,7 +21,7 @@ export default function FeedbackForm({ item, busy, onSubmit }: Props) {
       <legend className="font-medium">Что не так с ответом?</legend>
       <div className="mt-2 flex flex-wrap gap-2">
         {FEEDBACK_REASONS.map(value => <label key={value}
-          className={`cursor-pointer rounded-full border px-4 py-1.5 text-[15px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-teal-600 ${reason === value ? "border-teal-600 bg-teal-50 text-teal-900" : "border-slate-300 bg-white"}`}>
+          className={`cursor-pointer rounded-full border px-4 py-1.5 text-[15px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-teal-600 ${reason === value ? "border-teal-600 bg-teal-50 text-teal-900" : "border-slate-300 bg-surface"}`}>
           <input type="radio" name={`reason-${item.id}`} value={value} checked={reason === value}
             onChange={() => setReason(value)} className="sr-only"/>{FEEDBACK_LABELS[value]}</label>)}
       </div>

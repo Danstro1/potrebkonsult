@@ -2,10 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 @layer base {
+ /* Светлые значения — стандартная палитра Tailwind; тёмные подобраны вручную, а не инверсией, чтобы текст на плашках оставался контрастным. */
+ :root {
+  color-scheme: light;
+  --paper: 247 244 238; --surface: 255 255 255;
+  --slate-300: 203 213 225; --slate-400: 148 163 184; --slate-500: 100 116 139; --slate-600: 71 85 105;
+  --slate-700: 51 65 85; --slate-800: 30 41 59; --slate-900: 15 23 42;
+  --stone-50: 250 250 249; --stone-100: 245 245 244; --stone-200: 231 229 228; --stone-300: 214 211 209; --stone-400: 168 162 158;
+  --teal-50: 240 253 250; --teal-100: 204 251 241; --teal-200: 153 246 228; --teal-300: 94 234 212;
+  --teal-800: 17 94 89; --teal-900: 19 78 74;
+  --amber-50: 255 251 235; --amber-100: 254 243 199; --amber-200: 253 230 138; --amber-300: 252 211 77;
+  --amber-700: 180 83 9; --amber-800: 146 64 14; --amber-900: 120 53 15; --amber-950: 69 26 3;
+  --red-50: 254 242 242; --red-700: 185 28 28; --red-800: 153 27 27; --red-900: 127 29 29;
+ }
+ .dark {
+  color-scheme: dark;
+  --paper: 20 19 17; --surface: 31 30 28;
+  --slate-300: 82 79 74; --slate-400: 128 124 117; --slate-500: 158 154 146; --slate-600: 182 178 170;
+  --slate-700: 206 202 194; --slate-800: 226 223 216; --slate-900: 241 239 234;
+  --stone-50: 36 35 32; --stone-100: 45 43 40; --stone-200: 57 55 51; --stone-300: 76 73 68; --stone-400: 112 108 102;
+  --teal-50: 18 46 42; --teal-100: 22 62 56; --teal-200: 28 84 75; --teal-300: 38 110 98;
+  --teal-800: 120 222 204; --teal-900: 166 238 225;
+  --amber-50: 52 39 14; --amber-100: 66 49 16; --amber-200: 88 66 20; --amber-300: 120 90 26;
+  --amber-700: 242 184 75; --amber-800: 245 198 106; --amber-900: 248 214 141; --amber-950: 251 227 176;
+  --red-50: 58 24 24; --red-700: 240 138 138; --red-800: 244 163 163; --red-900: 247 188 188;
+ }
  /* Базовый размер 17px из ТЗ: среди пользователей много пожилых людей. */
  html { @apply text-[17px]; }
  body { @apply bg-paper text-slate-900 antialiased; }
- input, textarea, select { @apply block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 transition-colors focus:border-teal-600; }
+ input, textarea, select { @apply block w-full rounded-xl border border-slate-300 bg-surface px-4 py-3 text-slate-900 placeholder:text-slate-400 transition-colors focus:border-teal-600; }
  button { @apply rounded-xl px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-50; }
  :focus-visible { @apply outline outline-2 outline-offset-2 outline-teal-600; }
 }

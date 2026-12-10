@@ -19,7 +19,7 @@ export default function HistoryRow({ item, onOpen, compact = false, active = fal
   ].filter(Boolean).join(" · ")
   if (compact) return <button onClick={onOpen} aria-current={active ? "true" : undefined}
     className={`flex w-full items-start gap-2 rounded-lg px-3 py-2 text-left transition-colors ${
-      active ? "bg-white shadow-sm" : "hover:bg-white/60"}`}>
+      active ? "bg-surface shadow-sm" : "hover:bg-surface/60"}`}>
     <span className="min-w-0 flex-1">
       <span className={`line-clamp-2 block text-[15px] leading-snug ${active ? "text-slate-900" : "text-slate-600"}`}>{item.question}</span>
       {item.created_at && <span className="mt-0.5 block text-xs text-slate-400">{shortDate.format(new Date(item.created_at))}</span>}
@@ -27,7 +27,7 @@ export default function HistoryRow({ item, onOpen, compact = false, active = fal
     {refusal && <span aria-label="нет ответа в базе" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-400"/>}
   </button>
   return <button onClick={onOpen} aria-expanded={false}
-    className="flex w-full items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 text-left transition-colors hover:border-teal-400">
+    className="flex w-full items-center gap-3 rounded-xl border border-stone-200 bg-surface px-4 py-3 text-left transition-colors hover:border-teal-400">
     <span className="min-w-0 flex-1">
       <span className="line-clamp-2 block text-slate-800">{item.question}</span>
       <span className="mt-0.5 block text-sm text-slate-400">{meta}</span>

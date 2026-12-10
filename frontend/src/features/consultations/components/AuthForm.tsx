@@ -21,7 +21,7 @@ export default function AuthForm() {
       request<Identity>("auth/" + (register ? "register" : "login"), "POST", values),
     onSuccess: identity => cache.setQueryData(meKey, identity),
   })
-  const tab = (active: boolean) => `flex-1 rounded-lg py-2 ${active ? "bg-white text-teal-800 shadow-sm" : "bg-transparent text-slate-600"}`
+  const tab = (active: boolean) => `flex-1 rounded-lg py-2 ${active ? "bg-surface text-teal-800 shadow-sm" : "bg-transparent text-slate-600"}`
   return <div className="mx-auto grid max-w-5xl items-center gap-8 md:grid-cols-2 md:gap-14 md:py-6">
     <section>
       <h1 className="font-display text-4xl leading-tight md:text-5xl">Разберёмся с вашими правами покупателя</h1>
@@ -33,7 +33,7 @@ export default function AuthForm() {
       <Link to="/demo" className="mt-6 inline-flex items-center gap-2 font-medium text-teal-800 underline">
         Посмотреть пример консультации <Icon name="arrow" className="h-4 w-4"/></Link>
     </section>
-    <form className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm md:p-8" onSubmit={e => {
+    <form className="rounded-2xl border border-stone-200 bg-surface p-6 shadow-sm md:p-8" onSubmit={e => {
       e.preventDefault()
       const data = new FormData(e.currentTarget)
       auth.mutate({ username: String(data.get("username")), password: String(data.get("password")) })

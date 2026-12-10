@@ -49,7 +49,7 @@ export default function ColumnChart({ title, categories, series, describe, marke
   const y = (value: number) => TOP + plotHeight - (value / top) * plotHeight
   const labelEvery = Math.max(1, Math.ceil(categories.length / Math.max(1, Math.floor(plotWidth / 56))))
 
-  return <figure className="rounded-xl border bg-white p-5">
+  return <figure className="rounded-xl border bg-surface p-5">
     <figcaption className="font-semibold">{title}</figcaption>
     {series.length > 1 && <ul className="mt-2 flex flex-wrap gap-4 text-sm text-slate-600">
       {series.map(s => <li key={s.label} className="flex items-center gap-2">
@@ -62,9 +62,9 @@ export default function ColumnChart({ title, categories, series, describe, marke
       {width > 0 && <svg width={width} height={HEIGHT} role="group" aria-label={title}>
         {ticks.map(tick => <g key={tick}>
           <line x1={LEFT} x2={width} y1={y(tick)} y2={y(tick)}
-            className={tick === 0 ? "stroke-[#c3c2b7]" : "stroke-[#e1e0d9]"} strokeWidth="1"/>
+            className={tick === 0 ? "stroke-stone-300" : "stroke-stone-200"} strokeWidth="1"/>
           <text x={LEFT - 6} y={y(tick)} dy="0.32em" textAnchor="end"
-            className="fill-[#898781] text-xs tabular-nums">{formatCount(tick)}</text>
+            className="fill-slate-500 text-xs tabular-nums">{formatCount(tick)}</text>
         </g>)}
         {categories.map((category, i) => {
           const x = LEFT + i * band + (band - barWidth) / 2
@@ -85,7 +85,7 @@ export default function ColumnChart({ title, categories, series, describe, marke
             })}
             {i % labelEvery === 0 && <text x={LEFT + i * band + (edgeLabels ? 0 : band / 2)} y={HEIGHT - 6}
               textAnchor="middle"
-              className="fill-[#898781] text-xs">{category}</text>}
+              className="fill-slate-500 text-xs">{category}</text>}
           </g>
         })}
         {marker && <g>

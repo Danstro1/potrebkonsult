@@ -53,7 +53,7 @@ export default function ClaimForm({ problem }: { problem: string }) {
       <span>Подходящих статей для подробного обоснования не нашлось: в претензии только стандартные нормы закона.
         Проверьте текст и при необходимости дополните его.</span></p>}
     <label className="block text-sm font-medium text-slate-600">Текст можно отредактировать перед отправкой
-      <textarea className="mt-2 rounded-lg border-stone-200 bg-white p-6 font-serif text-base leading-relaxed text-slate-900 shadow-md md:p-10"
+      <textarea className="mt-2 rounded-lg border-stone-200 bg-surface p-6 font-serif text-base leading-relaxed text-slate-900 shadow-md md:p-10"
         rows={18} value={text} onChange={e => setText(e.target.value)}/></label>
     <div className="flex flex-wrap items-center gap-2">
       <Button variant="primary" size="lg" disabled={download.isPending || !text.trim()} onClick={() => download.mutate(text)}>
@@ -90,7 +90,7 @@ export default function ClaimForm({ problem }: { problem: string }) {
       <p className="flex gap-2 text-sm text-slate-500"><Icon name="lock" className="h-4 w-4"/>
         Имя, адреса и название продавца подставляются в шаблон: они не передаются языковой модели и не сохраняются на сервере.</p>
     </div>
-    {GROUPS.map(group => <fieldset key={group.title} className="rounded-xl border border-stone-200 bg-white p-4">
+    {GROUPS.map(group => <fieldset key={group.title} className="rounded-xl border border-stone-200 bg-surface p-4">
       <legend className="px-1 font-semibold">{group.title}</legend>
       <div className="grid gap-4 md:grid-cols-2">{group.fields.map(field =>
         <label key={field.name} className="block text-[15px] font-medium">{field.label}
@@ -98,7 +98,7 @@ export default function ClaimForm({ problem }: { problem: string }) {
             autoComplete={field.autoComplete} placeholder={field.placeholder}
             defaultValue={values?.[field.name]} disabled={draft.isPending}/></label>)}</div>
     </fieldset>)}
-    <fieldset className="rounded-xl border border-stone-200 bg-white p-4">
+    <fieldset className="rounded-xl border border-stone-200 bg-surface p-4">
       <legend className="px-1 font-semibold">Покупка</legend>
       <div className="grid gap-4 md:grid-cols-2">
         <label className="block text-[15px] font-medium">Товар или услуга
@@ -118,7 +118,7 @@ export default function ClaimForm({ problem }: { problem: string }) {
       <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
         {(Object.keys(DEMAND_LABELS) as DemandType[]).map(value => <label key={value}
           className={`cursor-pointer rounded-xl border-2 p-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-teal-600 ${
-            demand === value ? "border-teal-600 bg-teal-50" : "border-stone-200 bg-white hover:border-teal-300"}`}>
+            demand === value ? "border-teal-600 bg-teal-50" : "border-stone-200 bg-surface hover:border-teal-300"}`}>
           <input type="radio" name="demand" value={value} checked={demand === value} onChange={() => setDemand(value)}
             aria-label={DEMAND_LABELS[value]} className="sr-only" disabled={draft.isPending}/>
           <span className="block font-medium">{DEMAND_LABELS[value]}</span>

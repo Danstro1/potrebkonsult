@@ -50,7 +50,7 @@ export default function AnswerCard({ item, busy, onVote, onDelete, onCollapse, c
       className="ml-0.5 rounded bg-teal-100 px-1 py-0 align-baseline text-[0.75em] font-semibold text-teal-900 hover:bg-teal-200">{number}</button>
     : null
   const open = groups.find(group => group.title === openTitle)
-  return <article className="rounded-2xl border border-stone-200 bg-white shadow-sm">
+  return <article className="rounded-2xl border border-stone-200 bg-surface shadow-sm">
     <div className="p-6 md:p-10">
       <div className="flex items-start justify-between gap-4">
         <h2 className="break-words leading-snug text-slate-500">{item.question}</h2>

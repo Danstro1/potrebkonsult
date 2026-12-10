@@ -33,7 +33,7 @@ function DocumentCard({ doc }: { doc: DocumentState }) {
   const busy = actions.check.isPending || actions.setStatus.isPending || actions.upload.isPending
     || actions.apply.isPending || actions.reject.isPending
   const error = actions.check.error ?? actions.setStatus.error ?? actions.upload.error ?? actions.apply.error ?? actions.reject.error
-  return <article className="rounded-xl border bg-white p-5">
+  return <article className="rounded-xl border bg-surface p-5">
     <h2 className="text-xl font-semibold">{doc.title}</h2>
     <p className="mt-1 text-slate-700">Редакция от {formatDate(doc.edition_date)} · фрагментов в поиске: {doc.chunks_count}</p>
     {doc.watched ? <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -65,7 +65,7 @@ function DocumentCard({ doc }: { doc: DocumentState }) {
           <label className="block">Дата редакции
             <input type="date" required max={today()} value={editionDate} onChange={e => setEditionDate(e.target.value)}/></label>
         </div>
-        <button className="bg-teal-800 text-white" disabled={busy || !file}>Сравнить с действующей</button>
+        <button className="bg-teal-700 text-white" disabled={busy || !file}>Сравнить с действующей</button>
         {actions.upload.isPending && <span role="status" className="ml-3">Сравниваем статьи и описываем изменения…</span>}
       </form>}
     {error && <p role="alert" className="mt-3">{error.message}</p>}

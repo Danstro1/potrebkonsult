@@ -44,7 +44,7 @@ function Charts({ stats }: { stats: AdminStats }) {
     <BarList title="Модели" items={stats.models} empty="Нет данных о модели."/>
     <BarList title="Почему ответы не помогли" items={stats.feedback_reasons}
       label={raw => FEEDBACK_LABELS[raw as FeedbackReason] ?? raw} empty="Причин за период не указывали."/>
-    <section className="rounded-xl border bg-white p-5">
+    <section className="rounded-xl border bg-surface p-5">
       <h2 className="font-semibold">Последние комментарии к отзывам</h2>
       {stats.recent_comments.length === 0 ? <p className="mt-3 text-sm text-slate-600">Комментариев за период нет.</p> :
         <ul className="mt-3 space-y-3">{stats.recent_comments.map(c => <li key={c.created_at} className="border-t pt-3 first:border-t-0 first:pt-0">
@@ -71,7 +71,7 @@ export default function AdminDashboard() {
     <h1 className="text-3xl font-semibold">Аналитика</h1>
     <div role="group" aria-label="Период" className="flex flex-wrap gap-2">
       {PERIODS.map(period => <button key={period} aria-pressed={days === period} onClick={() => setDays(period)}
-        className={days === period ? "bg-teal-800 text-white" : "bg-stone-100"}>{period} дней</button>)}
+        className={days === period ? "bg-teal-700 text-white" : "bg-stone-100"}>{period} дней</button>)}
     </div>
     {!data ? <p role="status">Загружаем статистику…</p> : <>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -88,7 +88,7 @@ export default function AdminDashboard() {
       {data.with_metrics < data.consultations && <p className="text-sm text-slate-600">
         Время ответа, модели и сходство посчитаны по {formatCount(data.with_metrics)} из {countOf(data.consultations, ["консультации", "консультаций", "консультаций"])}:
         остальные созданы до обновления статистики.</p>}
-      {data.consultations === 0 ? <p className="rounded-xl border bg-white p-5">Нет данных за выбранный период.</p>
+      {data.consultations === 0 ? <p className="rounded-xl border bg-surface p-5">Нет данных за выбранный период.</p>
         : <Charts stats={data}/>}
       <p className="text-sm text-slate-600">Тексты вопросов на этой странице не показываются: только обезличенные счётчики.</p>
     </>}
