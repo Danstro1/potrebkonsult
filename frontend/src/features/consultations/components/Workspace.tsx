@@ -137,7 +137,7 @@ export default function Workspace() {
   if (wide) return <div className="mx-auto grid max-w-7xl grid-cols-[280px_minmax(0,820px)] justify-center gap-10 xl:gap-16">
     <aside aria-label="Мои консультации" className="sticky top-24 flex max-h-[calc(100vh-8rem)] flex-col self-start">
       <Button variant="secondary" aria-current={selectedItem ? undefined : "page"} onClick={newConsultation}
-        className={`w-full ${selectedItem ? "" : "border-teal-600 bg-teal-50 text-teal-900"}`}>
+        className={`w-full ${selectedItem ? "" : "border-teal-600 bg-teal-50 text-teal-900 dark:border-teal-300"}`}>
         <Icon name="edit" className="h-4 w-4"/>Новая консультация</Button>
       <h2 className="mt-8 px-3 text-sm font-medium text-slate-500">История</h2>
       <div className="mt-2 space-y-0.5 overflow-y-auto pr-1">

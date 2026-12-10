@@ -22,7 +22,7 @@ export default function AnswerBody({ text, citation, collapsible = false }: Prop
   const { summary, details, steps } = parseAnswer(text.replaceAll("**", ""))
   const hideDetails = collapsible && Boolean(summary || steps.length) && !open
   return <div className="space-y-6">
-    {summary && <p className="text-xl font-semibold leading-snug text-slate-900 md:text-[1.375rem]">
+    {summary && <p className="text-xl font-semibold leading-snug text-slate-900 dark:font-medium md:text-[1.375rem]">
       <Cited text={summary} citation={citation}/></p>}
     {steps.length > 0 && <ol className="space-y-3">{steps.map((step, index) => <li key={index} className="flex gap-3">
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm font-semibold text-white">{index + 1}</span>

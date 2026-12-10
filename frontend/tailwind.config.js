@@ -6,10 +6,14 @@ const themed = (name, shades) =>
 
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  // Тема включается классом .dark (useTheme), а не медиазапросом: так работает переключатель в шапке.
+  darkMode: "class",
   theme: {
     extend: {
       // Заголовки с засечками — тон юридического документа; Georgia есть в Windows и macOS, загрузка шрифтов не нужна.
       fontFamily: { display: ["Georgia", '"PT Serif"', '"Times New Roman"', "serif"] },
+      // Голый класс border иначе берёт gray-200 из стандартной палитры, который тёмная тема не меняет.
+      borderColor: { DEFAULT: "rgb(var(--stone-200) / <alpha-value>)" },
       colors: {
         paper: "rgb(var(--paper) / <alpha-value>)",
         surface: "rgb(var(--surface) / <alpha-value>)",
