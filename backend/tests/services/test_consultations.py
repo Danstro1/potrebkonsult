@@ -55,6 +55,24 @@ def test_keeps_only_cited_sources_and_renumbers() -> None:
     assert articles == ["16.1", "16"]
 
 
+@pytest.mark.anyio
+async def test_foreign_reply_is_retried_once_in_russian() -> None:
+    llm = FakeLLMClient("根据《消费者权益保护法》第25条 [1]", "Товар можно обменять [1].")
+    result = await answer_question("Вопрос", [_chunk("25")], llm, 0.5)
+    assert result.answer.text == "Товар можно обменять [1]."
+    assert len(llm.prompts) == 2
+    assert llm.prompts[0].endswith("Отвечай только на русском языке.")
+    assert "перешла на другой язык" in llm.prompts[1]
+
+
+@pytest.mark.anyio
+async def test_repeated_foreign_reply_is_refused() -> None:
+    llm = FakeLLMClient("Согласно ст. 25 [1] 以下为翻译内容")
+    result = await answer_question("Вопрос", [_chunk("25")], llm, 0.5)
+    assert result.answer.refusal_reason == "wrong_language"
+    assert len(llm.prompts) == 2
+
+
 def test_markdown_bold_is_removed() -> None:
     answer, _ = ground_answer("Срок — **15 дней** [1].", [_chunk("18")])
     assert answer.text == "Срок — 15 дней [1]."

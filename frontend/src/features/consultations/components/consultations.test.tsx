@@ -95,3 +95,15 @@ it("показывает ответ по мере генерации и обно
   expect(screen.queryByText("Остановить")).toBeNull()
   expect(screen.getByLabelText("Опишите вашу ситуацию")).toHaveProperty("value", "")
 })
+
+it("не отправляет шаблон, пока его не дописали", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string) => Promise.resolve(new Response(
+    JSON.stringify(url === "/api/auth/me" ? {username: "ivan", role: "user"} : [])))))
+  render(<QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}><Workspace/></QueryClientProvider>)
+  fireEvent.click(await screen.findByText("Хочу вернуть товар"))
+  expect(screen.getByText("Получить консультацию")).toHaveProperty("disabled", true)
+  expect(screen.getByText(/Допишите после двоеточия/)).toBeTruthy()
+  const input = screen.getByLabelText("Опишите вашу ситуацию") as HTMLTextAreaElement
+  fireEvent.change(input, {target: {value: input.value + "кроссовки, 3 дня назад"}})
+  expect(screen.getByText("Получить консультацию")).toHaveProperty("disabled", false)
+})

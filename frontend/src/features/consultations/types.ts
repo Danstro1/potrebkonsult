@@ -1,4 +1,4 @@
-export type RefusalReason = "no_context" | "model_refused" | "no_citations" | "bad_citation"
+export type RefusalReason = "no_context" | "model_refused" | "no_citations" | "bad_citation" | "wrong_language"
 export type FeedbackReason = "off_topic" | "wrong" | "unclear" | "incomplete"
 
 export interface Vote {

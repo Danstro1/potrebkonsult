@@ -9,3 +9,7 @@ export const QUESTION_TEMPLATES = [
   { title: "Испортили вещь", text: "Исполнитель (химчистка, ремонт, ателье) испортил мою вещь: " },
   { title: "Кончилась гарантия", text: "Гарантийный срок закончился, а товар сломался. Что купил и когда: " },
 ]
+
+/** Пользователь выбрал шаблон, но ещё ничего не дописал после двоеточия. */
+export const isUnfinishedTemplate = (text: string) =>
+  QUESTION_TEMPLATES.some(template => template.text.trim() === text.trim())

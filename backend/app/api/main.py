@@ -6,7 +6,7 @@ import logging
 import secrets
 import time
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import aclosing, asynccontextmanager
 from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
@@ -42,6 +42,7 @@ from app.services.consultations import (
     answer_question,
     build_prompt,
     ground_answer,
+    is_foreign,
     refusal,
     select_context,
 )
@@ -272,18 +273,35 @@ async def ask_stream(data: Question, owner: Owner, db_sessions: Sessions) -> Str
     async def events() -> AsyncIterator[str]:
         outcome = Outcome(refusal("no_context"), top_score, [])
         if context:
-            parts: list[str] = []
+            reply, drifted = "", False
             async with httpx.AsyncClient() as client:
+                llm = _rag(client)[1]
                 try:
-                    async for token in _rag(client)[1].stream(build_prompt(data.question, context)):
-                        parts.append(token)
-                        yield _sse("token", {"text": token})
+                    for retry in (False, True):
+                        reply, drifted = "", False
+                        prompt = build_prompt(data.question, context, retry)
+                        # aclosing закрывает поток сразу при выходе из цикла — Ollama
+                        # прекращает генерацию, а не дописывает ответ в фоне.
+                        async with aclosing(llm.stream(prompt)) as tokens:
+                            async for token in tokens:
+                                if is_foreign(token):
+                                    drifted = True
+                                    break
+                                reply += token
+                                yield _sse("token", {"text": token})
+                        if not drifted:
+                            break
+                        logger.warning("answer_wrong_language", extra={"retry": retry})
+                        yield _sse("reset", {})
                 except (httpx.HTTPError, ValidationError, ValueError):
                     logger.warning("model_unavailable")
                     yield _sse("error", {"message": "Сервис модели недоступен. Повторите позже."})
                     return
-            answer, articles = ground_answer("".join(parts), context)
-            outcome = Outcome(answer, top_score, articles)
+            if drifted:
+                outcome = Outcome(refusal("wrong_language"), top_score, [])
+            else:
+                answer, articles = ground_answer(reply, context)
+                outcome = Outcome(answer, top_score, articles)
         async with db_sessions() as db:
             item = await _store(db, owner.id, data.question, outcome, started)
         yield _sse("done", item.model_dump(mode="json"))

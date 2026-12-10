@@ -37,5 +37,6 @@ export const REFUSAL_LABELS: Record<string, string> = {
   model_refused: "Модель отказалась отвечать",
   no_citations: "В ответе не было ссылок",
   bad_citation: "Ссылка на несуществующий источник",
+  wrong_language: "Ответ не на русском языке",
   unknown: "Причина не записана (до обновления)",
 }

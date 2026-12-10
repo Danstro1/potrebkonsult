@@ -46,3 +46,11 @@ it("передаёт HTTP-ошибку до начала потока", async ()
   await expect(streamConsultation("Вопрос", () => {}, new AbortController().signal))
     .rejects.toMatchObject({ status: 401, message: "Войдите в аккаунт" })
 })
+
+it("стирает показанный текст, когда сервер начинает ответ заново", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(chunkedResponse(
+    sse("token", { text: "Согласно " }) + sse("reset", {}) + sse("token", { text: "Можно [1]." }) + sse("done", consultation))))
+  let shown = ""
+  await streamConsultation("Вопрос", t => { shown += t }, new AbortController().signal, () => { shown = "" })
+  expect(shown).toBe("Можно [1].")
+})

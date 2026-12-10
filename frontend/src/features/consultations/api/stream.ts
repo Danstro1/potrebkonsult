@@ -21,7 +21,7 @@ function parseEvent(block: string): ServerEvent {
  * поэтому поток читается через fetch и ReadableStream.
  */
 export async function streamConsultation(
-  question: string, onToken: (text: string) => void, signal: AbortSignal,
+  question: string, onToken: (text: string) => void, signal: AbortSignal, onReset: () => void = () => {},
 ): Promise<Consultation> {
   const response = await fetch("/api/consultations/stream", {
     method: "POST", credentials: "same-origin", signal,
@@ -44,6 +44,8 @@ export async function streamConsultation(
       const { event, data } = parseEvent(buffer.slice(0, end))
       buffer = buffer.slice(end + 2)
       if (event === "token" && data.text) onToken(data.text)
+      // Сервер начал ответ заново (модель перешла на другой язык) — показанный текст стирается.
+      else if (event === "reset") onReset()
       else if (event === "error") throw new Error(data.message ?? "Ошибка сервера. Повторите позже.")
       else if (event === "done") return data as Consultation
     }

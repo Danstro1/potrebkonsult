@@ -66,7 +66,7 @@ compose из этой папки создаст конфликт имён «cont
 ```powershell
 docker start potreb-pg
 docker cp backend\migrations potreb-pg:/tmp/migrations
-docker exec potreb-pg psql -U potreb -d potrebkonsult -v ON_ERROR_STOP=1 -f /tmp/migrations/003_analytics.sql -f /tmp/migrations/004_feedback.sql -f /tmp/migrations/005_document_updates.sql
+docker exec potreb-pg psql -U potreb -d potrebkonsult -v ON_ERROR_STOP=1 -f /tmp/migrations/003_analytics.sql -f /tmp/migrations/004_feedback.sql -f /tmp/migrations/005_document_updates.sql -f /tmp/migrations/006_wrong_language.sql
 ```
 
 **Вариант Б — контейнера нет.** Новая БД сама применит все миграции при первом старте:
@@ -92,7 +92,7 @@ docker exec potreb-pg psql -U potreb -d potrebkonsult -c "select key, edition_da
 
 ```powershell
 docker exec potreb-pg createdb -U potreb potrebkonsult_test
-docker exec potreb-pg psql -U potreb -d potrebkonsult_test -v ON_ERROR_STOP=1 -f /tmp/migrations/001_create_documents_and_chunks.sql -f /tmp/migrations/002_consultations.sql -f /tmp/migrations/003_analytics.sql -f /tmp/migrations/004_feedback.sql -f /tmp/migrations/005_document_updates.sql
+docker exec potreb-pg psql -U potreb -d potrebkonsult_test -v ON_ERROR_STOP=1 -f /tmp/migrations/001_create_documents_and_chunks.sql -f /tmp/migrations/002_consultations.sql -f /tmp/migrations/003_analytics.sql -f /tmp/migrations/004_feedback.sql -f /tmp/migrations/005_document_updates.sql -f /tmp/migrations/006_wrong_language.sql
 ```
 
 Если `createdb` ответил «already exists» — БД уже есть, просто примени миграции второй командой.

@@ -1,7 +1,7 @@
 """Генерация локальной моделью Ollama."""
 
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from typing import Any
 
 import httpx
@@ -33,7 +33,7 @@ class OllamaClient:
         result.raise_for_status()
         return _Completion.model_validate(result.json()).response.strip()
 
-    async def stream(self, prompt: str) -> AsyncIterator[str]:
+    async def stream(self, prompt: str) -> AsyncGenerator[str, None]:
         """Отдаёт ответ частями; закрытие генератора обрывает соединение и генерацию в Ollama."""
         async with self.client.stream(
             "POST", self.url, json=self._body(prompt, True), timeout=180

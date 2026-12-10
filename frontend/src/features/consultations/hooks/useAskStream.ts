@@ -11,7 +11,8 @@ export function useAskStream(onDone: (item: Consultation) => Promise<void> | voi
     mutationFn: (question: string) => {
       controller.current = new AbortController()
       setText("")
-      return streamConsultation(question, part => setText(previous => previous + part), controller.current.signal)
+      return streamConsultation(question, part => setText(previous => previous + part), controller.current.signal,
+        () => setText(""))
     },
     onSuccess: onDone,
   })

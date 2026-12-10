@@ -7,7 +7,9 @@ from uuid import UUID
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 Role = Literal["user", "admin"]
-RefusalReason = Literal["no_context", "model_refused", "no_citations", "bad_citation"]
+RefusalReason = Literal[
+    "no_context", "model_refused", "no_citations", "bad_citation", "wrong_language"
+]
 FeedbackReason = Literal["off_topic", "wrong", "unclear", "incomplete"]
 
 

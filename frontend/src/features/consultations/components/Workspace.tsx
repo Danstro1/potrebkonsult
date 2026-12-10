@@ -8,6 +8,7 @@ import AnswerCard from "./AnswerCard"
 import AuthForm from "./AuthForm"
 import QuestionTemplates from "./QuestionTemplates"
 import ClaimForm from "../../claims/components/ClaimForm"
+import { isUnfinishedTemplate } from "../templates"
 
 export default function Workspace() {
   const [question, setQuestion] = useState("")
@@ -34,6 +35,7 @@ export default function Workspace() {
   if (me.error instanceof ApiError && me.error.status === 401) return <AuthForm/>
   if (me.error) return <p role="alert">{me.error.message} <button onClick={() => me.refetch()}>Повторить</button></p>
   const stopped = ask.error?.name === "AbortError"
+  const unfinished = isUnfinishedTemplate(question)
   return <div className="space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-3xl font-semibold">Мои консультации</h1>
       <button disabled={busy} onClick={() => edit.mutate({path:"auth/logout", method:"POST"})}>Выйти · {me.data?.username}</button></header>
@@ -50,7 +52,8 @@ export default function Workspace() {
       <label className="block font-medium">Опишите вашу ситуацию<textarea ref={input} className="mt-2" rows={3} value={question}
         onChange={e => setQuestion(e.target.value)} maxLength={2000} disabled={busy}
         placeholder="Что произошло и чего вы хотите добиться?"/></label>
-      <button className="bg-teal-800 text-white" disabled={busy || question.trim().length < 10}>Получить консультацию</button>
+      {unfinished && <p className="text-sm text-slate-700">Допишите после двоеточия, что произошло: товар, дата покупки, в чём проблема.</p>}
+      <button className="bg-teal-800 text-white" disabled={busy || unfinished || question.trim().length < 10}>Получить консультацию</button>
     </form>
     {ask.isPending && <article aria-busy="true" className="rounded-xl border bg-white p-5 shadow-sm md:p-7">
       <h2 className="break-words text-xl font-semibold">{asked}</h2>
